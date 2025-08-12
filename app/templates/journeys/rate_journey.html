@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Rate Journey</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="profile-page">
+  <header>
+      Car Sharing App
+  </header>
+
+  <div class="container">
+    <h2>Rate the Journey</h2>
+    <p>Journey: {{ booking.journey.title }}</p>
+    <p>Driver: {{ booking.journey.user.username }}</p>
+
+    <form method="POST">
+      <label for="rating">Select Rating (1–5):</label>
+      <select name="rating" id="rating" required>
+        <option value="" disabled selected>-- Choose --</option>
+        {% for i in range(1, 6) %}
+          <option value="{{ i }}">{{ i }}</option>
+        {% endfor %}
+      </select>
+      <br><br>
+
+      <button type="submit">Submit Rating</button>
+    </form>
+
+    <p><a href="{{ url_for('dashboard.profile') }}">Back to Dashboard</a></p>
+  </div>
+</body>
+</html>

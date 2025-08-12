@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manage Journeys</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="profile-page">
+    <header>
+        Car Sharing App
+    </header>
+
+    <div class="container">
+        <form method="GET" action="{{ url_for('management.view_journeys') }}">
+            <input type="text" name="search" placeholder="Search by location or date/time" value="{{ search_term }}">
+            <button type="submit">Search</button>
+            {% if search_term %}
+                <a href="{{ url_for('management.view_journeys') }}">
+                    <button type="button">View All</button>
+                </a>
+            {% endif %}
+        </form>
+
+        <h2>All Journeys</h2>
+        <ul>
+        {% for journey in journeys %}
+            <li>
+                <strong>{{ journey.title }}</strong> - Cost: £{{ journey.cost }}<br>
+                From {{ journey.start_location }} to {{ journey.end_location }}<br>
+                Date/Time: {{ journey.date_time }}<br>
+                Made by: {{ journey.user.username }}<br>
+                <a href="{{ url_for('management.delete_journey', journey_id=journey.id) }}">Delete</a>
+            </li>
+        {% endfor %}
+        </ul>
+
+        {% if pagination.total_pages > 1 %}
+        <div class="pagination">
+            {% if pagination.has_prev %}
+                <a href="{{ url_for('management.view_journeys', **{pagination.param_name: pagination.current_page - 1}) }}">Previous</a>
+            {% endif %}
+            Page {{ pagination.current_page }} of {{ pagination.total_pages }}
+            {% if pagination.has_next %}
+                <a href="{{ url_for('management.view_journeys', **{pagination.param_name: pagination.current_page + 1}) }}">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="back-to-dashboard">
+            <a href="{{ url_for('management.dashboard') }}" class="back-dashboard-link">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

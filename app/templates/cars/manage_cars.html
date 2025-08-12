@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <title>Manage Cars</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body >
+        <div class="container"> 
+                <h2>Manage Your Cars</h2>
+
+                {% if cars %}
+                    <ul>
+                        {% for car in cars %}
+                            <li>
+                                <strong>{{ car.car_brand }} {{ car.car_model }}</strong><br>
+                                Type: {{ car.car_type }}<br>
+                                License Plate: {{ car.license_plate }}<br>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No cars registered. <a href="{{ url_for('cars.add_car') }}">Add a car</a></p>
+                {% endif %}
+
+                <a href="{{ url_for('dashboard.profile') }}">Back to Dashboard</a>
+            </body>
+        </div>
+</html>

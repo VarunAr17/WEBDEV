@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Journey Statistics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="profile-page">
+    <header>
+        Car Sharing App
+    </header>
+
+    <div style="display: flex; width: 100%; align-items: flex-start; justify-content: space-around; margin-top: 120px;">
+
+        <div class="container" style="max-width: 400px; margin-left: 8%; margin-right: 0%;">
+            <form method="GET" action="{{ url_for('dashboard.journey_stats') }}">
+                <input type="text" name="search" placeholder="Search by location, title, or date/time" value="{{ search_term }}">
+                <button type="submit">Search</button>
+                {% if search_term %}
+                    <a href="{{ url_for('dashboard.journey_stats') }}">
+                        <button type="button">View All</button>
+                    </a>
+                {% endif %}
+            </form>
+
+            <h2>Journey Statistics</h2>
+
+            <h3>Your Created Completed Journeys</h3>
+            {% if completed_bookings %}
+                <ul>
+                {% for booking in completed_bookings %}
+                    <li>
+                        <strong>{{ booking.journey.title }}</strong><br>
+                        From: {{ booking.journey.start_location }} → {{ booking.journey.end_location }}<br>
+                        Date/Time: {{ booking.journey.date_time }}<br>
+                        Earned: £{{ (booking.booking_cost * 0.995) | round(2) }}
+                    </li>
+                {% endfor %}
+                </ul>
+                {% if completed_bookings_pagination.total_pages > 1 %}
+                <div class="pagination">
+                    {% if completed_bookings_pagination.has_prev %}
+                        <a href="{{ url_for('dashboard.journey_stats', **{completed_bookings_pagination.param_name: completed_bookings_pagination.current_page - 1}) }}">Previous</a>
+                    {% endif %}
+                    Page {{ completed_bookings_pagination.current_page }} of {{ completed_bookings_pagination.total_pages }}
+                    {% if completed_bookings_pagination.has_next %}
+                        <a href="{{ url_for('dashboard.journey_stats', **{completed_bookings_pagination.param_name: completed_bookings_pagination.current_page + 1}) }}">Next</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% else %}
+                <p>No completed journeys yet.</p>
+            {% endif %}
+
+            <h3>Weekly Income</h3>
+            {% if weekly_income_paginated %}
+                <ul>
+                {% for week, income in weekly_income_paginated %}
+                    <li>Week Starting {{ week }}: £{{ income | round(2) }}</li>
+                {% endfor %}
+                </ul>
+                {% if weekly_income_pagination.total_pages > 1 %}
+                <div class="pagination">
+                    {% if weekly_income_pagination.has_prev %}
+                        <a href="{{ url_for('dashboard.journey_stats', **{weekly_income_pagination.param_name: weekly_income_pagination.current_page - 1}) }}">Previous</a>
+                    {% endif %}
+                    Page {{ weekly_income_pagination.current_page }} of {{ weekly_income_pagination.total_pages }}
+                    {% if weekly_income_pagination.has_next %}
+                        <a href="{{ url_for('dashboard.journey_stats', **{weekly_income_pagination.param_name: weekly_income_pagination.current_page + 1}) }}">Next</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% else %}
+                <p>No income recorded yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="container" style="max-width: 400px;">
+            <h2>Journey Statistics</h2>
+            <h3>Weekly Income Chart</h3>
+            <canvas id="incomeChart"></canvas>
+
+            <script>
+                const labels = {{ weekly_income.keys() | list | tojson }};
+                const dataValues = {{ weekly_income.values() | list | tojson }};
+
+                const ctx = document.getElementById("incomeChart").getContext("2d");
+                const incomeChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: "Weekly Earnings (£)",
+                            data: dataValues,
+                            backgroundColor: [
+                                'rgba(255, 159, 64, 0.6)',
+                                'rgba(153, 102, 255, 0.6)',
+                                'rgba(54, 162, 235, 0.6)',
+                                'rgba(255, 99, 132, 0.6)',
+                                'rgba(75, 192, 192, 0.6)',
+                                'rgba(255, 206, 86, 0.6)',
+                                'rgba(201, 203, 207, 0.6)'
+                            ],
+                            borderColor: [
+                                'rgba(255, 159, 64, 1)',
+                                'rgba(153, 102, 255, 1)',
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(255, 99, 132, 1)',
+                                'rgba(75, 192, 192, 1)',
+                                'rgba(255, 206, 86, 1)',
+                                'rgba(201, 203, 207, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Weekly Income (99.5% of booking cost)',
+                                font: { size: 18 }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Weekly Windows',
+                                    font: { size: 16 }
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Earnings (£)',
+                                    font: { size: 16 }
+                                }
+                            }
+                        }
+                    }
+                });
+            </script>
+        </div>
+    </div>
+
+    <br>
+    <a href="{{ url_for('dashboard.profile') }}">Back to Dashboard</a>
+</body>
+</html>

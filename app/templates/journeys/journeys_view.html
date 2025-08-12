@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Available Journeys</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    function toggleHiddenJourneys() {
+      let hiddenSection = document.getElementById("hiddenJourneys");
+      let toggleButton = document.getElementById("toggleHiddenButton");
+
+      if (hiddenSection.style.display === "none") {
+        hiddenSection.style.display = "block";
+        toggleButton.innerText = "Hide Fully Booked Journeys";
+      } else {
+        hiddenSection.style.display = "none";
+        toggleButton.innerText = "Show Fully Booked Journeys";
+      }
+    }
+  </script>
+</head>
+<body class="journeys-view">
+  <header>
+      Car Sharing App
+  </header>
+
+  <div class="container">
+      <form method="GET" action="{{ url_for('journeys.view_journeys') }}">
+          <input type="text" name="search" placeholder="Search by location or date/time" value="{{ search_term }}">
+          <button type="submit">Search</button>
+          {% if search_term %}
+            <a href="{{ url_for('journeys.view_journeys') }}">
+              <button type="button">View All</button>
+            </a>
+          {% endif %}
+      </form>
+      {% with warnings = get_flashed_messages() %}
+      {% if warnings %}
+        <ul style="list-style: none; padding-left: 0;">
+        {% for msg in warnings %}
+          <li style="color: red">{{msg}}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+      {% endwith %}
+
+      <h2>Commuting Journeys</h2>
+      <ul>
+        {% for j in commuting_journeys %}
+          <li>
+            <strong>{{ j.title }}</strong><br>
+            From {{ j.start_location }} to {{ j.end_location }}<br>
+            Date/Time: {{ j.date_time }}<br>
+            Cost: £{{ j.cost }} | Seats: {{ j.seats_available }}<br>
+            <strong>Offered by:</strong> {{ j.user.username }}<br>
+            <strong>Car:</strong>
+            {% if j.car %}
+              {{ j.car.car_brand }} {{ j.car.car_model }} ({{ j.car.license_plate }})
+            {% else %}
+              (No car info)
+            {% endif %}
+
+            <br>
+            <strong>Average Rating:</strong>
+            {% if j.average_rating %}
+              {{ j.average_rating|round(2) }}/5
+            {% else %}
+              No ratings yet
+            {% endif %}
+            <br><br>
+            <a href="{{ url_for('journeys.book_journey', journey_id=j.id) }}">Book</a>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if commuting_pagination.total_pages > 1 %}
+      <div class="pagination">
+        {% if commuting_pagination.has_prev %}
+          <a href="{{ url_for('journeys.view_journeys', **{commuting_pagination.param_name: commuting_pagination.current_page - 1}) }}">Previous</a>
+        {% endif %}
+        Page {{ commuting_pagination.current_page }} of {{ commuting_pagination.total_pages }}
+        {% if commuting_pagination.has_next %}
+          <a href="{{ url_for('journeys.view_journeys', **{commuting_pagination.param_name: commuting_pagination.current_page + 1}) }}">Next</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <h2>One-Time Journeys</h2>
+      <ul>
+        {% for j in onetime_journeys %}
+          <li>
+            <strong>{{ j.title }}</strong><br>
+            From {{ j.start_location }} to {{ j.end_location }}<br>
+            Date/Time: {{ j.date_time }}<br>
+            Cost: £{{ j.cost }} | Seats: {{ j.seats_available }}<br>
+            <strong>Offered by:</strong> {{ j.user.username }}<br>
+            <strong>Car:</strong>
+            {% if j.car %}
+              {{ j.car.car_brand }} {{ j.car.car_model }} ({{ j.car.license_plate }})
+            {% else %}
+              (No car info)
+            {% endif %}
+
+            <br>
+            <strong>Average Rating:</strong>
+            {% if j.average_rating %}
+              {{ j.average_rating|round(2) }}/5
+            {% else %}
+              No ratings yet
+            {% endif %}
+            <br><br>
+            <a href="{{ url_for('journeys.book_journey', journey_id=j.id) }}">Book</a>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if onetime_pagination.total_pages > 1 %}
+      <div class="pagination">
+        {% if onetime_pagination.has_prev %}
+          <a href="{{ url_for('journeys.view_journeys', **{onetime_pagination.param_name: onetime_pagination.current_page - 1}) }}">Previous</a>
+        {% endif %}
+        Page {{ onetime_pagination.current_page }} of {{ onetime_pagination.total_pages }}
+        {% if onetime_pagination.has_next %}
+          <a href="{{ url_for('journeys.view_journeys', **{onetime_pagination.param_name: onetime_pagination.current_page + 1}) }}">Next</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <button id="toggleHiddenButton" onclick="toggleHiddenJourneys()">Show Fully Booked Journeys</button>
+
+      <div id="hiddenJourneys" style="display: none;">
+        <h2>Fully Booked Commuting Journeys</h2>
+        <ul>
+          {% for j in hidden_commuting_journeys %}
+            <li>
+              <strong>{{ j.title }}</strong><br>
+              From {{ j.start_location }} to {{ j.end_location }}<br>
+              Date/Time: {{ j.date_time }}<br>
+              Cost: £{{ j.cost }} | Seats: {{ j.seats_available }} (Fully Booked)<br>
+              <strong>Offered by:</strong> {{ j.user.username }}<br>
+              <strong>Car:</strong>
+              {% if j.car %}
+                {{ j.car.car_brand }} {{ j.car.car_model }} ({{ j.car.license_plate }})
+              {% else %}
+                (No car info)
+              {% endif %}
+
+              <br>
+              <strong>Average Rating:</strong>
+              {% if j.average_rating %}
+                {{ j.average_rating|round(2) }}/5
+              {% else %}
+                No ratings yet
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+
+        <h2>Fully Booked One-Time Journeys</h2>
+        <ul>
+          {% for j in hidden_onetime_journeys %}
+            <li>
+              <strong>{{ j.title }}</strong><br>
+              From {{ j.start_location }} to {{ j.end_location }}<br>
+              Date/Time: {{ j.date_time }}<br>
+              Cost: £{{ j.cost }} | Seats: {{ j.seats_available }} (Fully Booked)<br>
+              <strong>Offered by:</strong> {{ j.user.username }}<br>
+              <strong>Car:</strong>
+              {% if j.car %}
+                {{ j.car.car_brand }} {{ j.car.car_model }} ({{ j.car.license_plate }})
+              {% else %}
+                (No car info)
+              {% endif %}
+
+              <br>
+              <strong>Average Rating:</strong>
+              {% if j.average_rating %}
+                {{ j.average_rating|round(2) }}/5
+              {% else %}
+                No ratings yet
+              {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="back-to-dashboard">
+        <a href="{{ url_for('dashboard.profile') }}" class="back-dashboard-link">Back to Dashboard</a>
+      </div>
+  </div>
+</body>
+</html>

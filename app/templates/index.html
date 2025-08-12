@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Sharing App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        Car Sharing App
+    </header>
+
+    <div class="container">
+        <h2>Welcome to the Car Sharing Platform!</h2>
+        <p>Find and book carpooling journeys easily.</p>
+
+        <button onclick="window.location.href='{{ url_for('auth.register') }}'">User Sign Up</button>
+        <button onclick="window.location.href='{{ url_for('auth.login') }}'">User Login</button>
+        <button onclick="window.location.href='{{ url_for('management.login') }}'">Management Login</button>
+    </div>
+
+    <footer>
+        &copy; 2025 Car Sharing App. All rights reserved.
+    </footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Confirm Journey Booking</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="journey-submit">
+  <div class="container" id="journey-confirm-page">
+    <h2>Confirm Booking</h2>
+
+    <p><strong>You are about to book:</strong> {{ journey.title }}</p>
+
+    <p>
+      <strong>Pick-Up:</strong> {{ journey.start_location }}<br>
+      <strong>Drop-Off:</strong> {{ journey.end_location }}<br>
+      <strong>Date/Time:</strong> {{ journey.date_time }}<br>
+      <strong>Cost:</strong> £{{ journey.cost }}<br>
+      <strong>Seats Left:</strong> {{ journey.seats_available }}
+    </p>
+
+    <p><strong>Boot Size:</strong> {{ journey.boot_size }} | 
+       <strong>Accessibility:</strong> {{ journey.accessibility }}</p>
+
+    <form method="POST">
+      <button type="submit">Confirm Booking</button>
+    </form>
+
+    <a class="back-to-dashboard" href="{{ url_for('journeys.view_journeys') }}">Cancel</a>
+  </div>
+</body>
+</html>

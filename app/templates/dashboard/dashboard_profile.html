@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>User Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        function showBookingSection(section) {
+            document.getElementById("activeBookings").style.display = section === "active" ? "block" : "none";
+            document.getElementById("pastBookings").style.display = section === "past" ? "block" : "none";
+
+            document.getElementById("activeButton").style.backgroundColor = section === "active" ? "#ffcb3c" : "#ccc";
+            document.getElementById("pastButton").style.backgroundColor = section === "past" ? "#ffcb3c" : "#ccc";
+        }
+
+        function showJourneyType(type, category) {
+            document.getElementById(category + "_oneTime").style.display = type === "one_time" ? "block" : "none";
+            document.getElementById(category + "_commuting").style.display = type === "commuting" ? "block" : "none";
+
+            document.getElementById(category + "_oneTimeButton").style.backgroundColor = type === "one_time" ? "#ffcb3c" : "#ccc";
+            document.getElementById(category + "_commutingButton").style.backgroundColor = type === "commuting" ? "#ffcb3c" : "#ccc";
+        }
+    </script>
+</head>
+<body class="profile-page">
+    <h2 id="profile">Welcome, {{ user.username }}!</h2>
+
+
+
+    <a id="back-to-home" href="{{ url_for('main.home') }}">Back to Home</a>
+    <a id="logout" href="{{ url_for('auth.logout') }}">Logout</a>
+
+    <div style="display: flex; width: 100%; align-items: flex-start; justify-content: space-around;">
+        <div class="container" style="max-width: 400px; margin-right: 10%;">
+            <h3>Account Balance</h3>
+            <p>Current Balance: £{{ "%.2f" | format(user.balance) }}</p>
+            <a href="{{ url_for('dashboard.topup') }}">Top Up Balance</a>
+
+            <h3>Statistics</h3>
+            <a href="{{ url_for('dashboard.journey_stats') }}">View Journey Stats</a>
+
+            <h3>Journeys</h3>
+            <a href="{{ url_for('journeys.view_journeys') }}">View Available Journeys</a>
+            <a href="{{ url_for('journeys.submit_journey') }}">Submit a Journey</a>
+
+            <h3>Manage Your Journeys</h3>
+            <a href="{{ url_for('journeys.manage_journeys') }}">Edit Your Journeys</a>
+
+            <h3>Your Cars</h3>
+            <a href="{{ url_for('cars.manage_cars') }}">View Cars</a>
+            <a href="{{ url_for('cars.add_car') }}">Add a Car</a>
+
+            <h3>Your Saved Commuter Journeys</h3>
+            {% if saved_commutes %}
+                <ul>
+                    {% for sc in saved_commutes %}
+                        <li>
+                            <strong>{{ sc.journey.title }}</strong><br>
+                            Days: {{ sc.days or "N/A" }}
+                            <form method="POST" action="{{ url_for('journeys.rebook_commute', saved_id=sc.id) }}" style="display:inline;">
+                                <button type="submit">Rebook Now</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('journeys.disable_commute', saved_id=sc.id) }}" style="display:inline;">
+                                <button type="submit">Disable</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>You have no saved commuter journeys.</p>
+            {% endif %}
+        </div>
+
+        <div class="container" style="max-width: 400px;">
+            {% with warnings = get_flashed_messages() %}
+            {% if warnings %}
+                <ul style="list-style: none; padding-left: 0;">
+                {% for msg in warnings %}
+                  <li style="color: red">{{ msg }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+            {% endwith %}
+
+            <h3>Your Booked Journeys</h3>
+            <button id="activeButton" onclick="showBookingSection('active')" style="background-color: #ffcb3c;">Active Bookings</button>
+            <button id="pastButton" onclick="showBookingSection('past')" style="background-color: #ccc;">Past Bookings</button>
+
+            <div id="activeBookings" style="display: block;">
+                <button id="active_oneTimeButton" onclick="showJourneyType('one_time', 'active')" style="background-color: #ffcb3c;">One-Time</button>
+                <button id="active_commutingButton" onclick="showJourneyType('commuting', 'active')" style="background-color: #ccc;">Commuting</button>
+
+                <div id="active_oneTime" style="display: block;">
+                    <h4>Active One-Time Journeys</h4>
+                    {% if active_one_time %}
+                        <ul>
+                            {% for booking in active_one_time %}
+                                <li>
+                                    <strong>{{ booking.journey.title }}</strong><br>
+                                    From: {{ booking.journey.start_location }} → {{ booking.journey.end_location }}<br>
+                                    Date/Time: {{ booking.journey.date_time }}<br>
+                                    Cost: £{{ booking.booking_cost }}<br>
+                                    Status: {{ booking.status }}<br>
+                                    <a href="{{ url_for('journeys.booking_confirm', booking_id=booking.id) }}">View Details</a>
+                                    <a href="{{ url_for('journeys.chat', journey_id=booking.journey_id) }}">Open Chat</a>
+                                    <form action="{{ url_for('journeys.cancel_booking', booking_id=booking.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" onclick="return confirm('Are you sure you want to cancel this booking?')">Cancel Booking</button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        {% if active_one_time_pagination.total_pages > 1 %}
+                        <div class="pagination">
+                          {% if active_one_time_pagination.has_prev %}
+                            <a href="{{ url_for('dashboard.profile', **{active_one_time_pagination.param_name: active_one_time_pagination.current_page - 1, 'section': 'active', 'type': 'one_time'}) }}">Previous</a>
+                          {% endif %}
+                          Page {{ active_one_time_pagination.current_page }} of {{ active_one_time_pagination.total_pages }}
+                          {% if active_one_time_pagination.has_next %}
+                            <a href="{{ url_for('dashboard.profile', **{active_one_time_pagination.param_name: active_one_time_pagination.current_page + 1, 'section': 'active', 'type': 'one_time'}) }}">Next</a>
+                          {% endif %}
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <p>You have no active one-time booked journeys.</p>
+                    {% endif %}
+                </div>
+
+                <div id="active_commuting" style="display: none;">
+                    <h4>Active Commuting Journeys</h4>
+                    {% if active_commuting %}
+                        <ul>
+                            {% for booking in active_commuting %}
+                                <li>
+                                    <strong>{{ booking.journey.title }}</strong><br>
+                                    From: {{ booking.journey.start_location }} → {{ booking.journey.end_location }}<br>
+                                    Date/Time: {{ booking.journey.date_time }}<br>
+                                    Cost: £{{ booking.booking_cost }}<br>
+                                    Status: {{ booking.status }}<br>
+                                    <a href="{{ url_for('journeys.booking_confirm', booking_id=booking.id) }}">View Details</a>
+                                    <a href="{{ url_for('journeys.chat', journey_id=booking.journey_id) }}">Open Chat</a>
+                                    <form action="{{ url_for('journeys.cancel_booking', booking_id=booking.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" onclick="return confirm('Are you sure you want to cancel this booking?')">Cancel Booking</button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        {% if active_commuting_pagination.total_pages > 1 %}
+                        <div class="pagination">
+                          {% if active_commuting_pagination.has_prev %}
+                            <a href="{{ url_for('dashboard.profile', **{active_commuting_pagination.param_name: active_commuting_pagination.current_page - 1, 'section': 'active', 'type': 'commuting'}) }}">Previous</a>
+                          {% endif %}
+                          Page {{ active_commuting_pagination.current_page }} of {{ active_commuting_pagination.total_pages }}
+                          {% if active_commuting_pagination.has_next %}
+                            <a href="{{ url_for('dashboard.profile', **{active_commuting_pagination.param_name: active_commuting_pagination.current_page + 1, 'section': 'active', 'type': 'commuting'}) }}">Next</a>
+                          {% endif %}
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <p>You have no active commuting booked journeys.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="pastBookings" style="display: none;">
+                <button id="past_oneTimeButton" onclick="showJourneyType('one_time', 'past')" style="background-color: #ffcb3c;">One-Time</button>
+                <button id="past_commutingButton" onclick="showJourneyType('commuting', 'past')" style="background-color: #ccc;">Commuting</button>
+
+                <div id="past_oneTime" style="display: block;">
+                    <h4>Past One-Time Journeys</h4>
+                    {% if past_one_time %}
+                        <ul>
+                            {% for booking in past_one_time %}
+                                <li>
+                                    <strong>{{ booking.journey.title }}</strong><br>
+                                    From: {{ booking.journey.start_location }} → {{ booking.journey.end_location }}<br>
+                                    Date/Time: {{ booking.journey.date_time }}<br>
+                                    Cost: £{{ booking.booking_cost }}<br>
+                                    Status: {{ booking.status }}<br>
+                                    {% if booking.status == "completed" %}
+                                        {% if booking.rating %}
+                                            <p>Rating: {{ booking.rating }}/5</p>
+                                        {% else %}
+                                            <form method="GET" action="{{ url_for('journeys.rate_journey', booking_id=booking.id) }}" style="display:inline;">
+                                                <button type="submit">Rate This Journey</button>
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        {% if past_one_time_pagination.total_pages > 1 %}
+                        <div class="pagination">
+                          {% if past_one_time_pagination.has_prev %}
+                            <a href="{{ url_for('dashboard.profile', **{past_one_time_pagination.param_name: past_one_time_pagination.current_page - 1, 'section': 'past', 'type': 'one_time'}) }}">Previous</a>
+                          {% endif %}
+                          Page {{ past_one_time_pagination.current_page }} of {{ past_one_time_pagination.total_pages }}
+                          {% if past_one_time_pagination.has_next %}
+                            <a href="{{ url_for('dashboard.profile', **{past_one_time_pagination.param_name: past_one_time_pagination.current_page + 1, 'section': 'past', 'type': 'one_time'}) }}">Next</a>
+                          {% endif %}
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <p>You have no past one-time booked journeys.</p>
+                    {% endif %}
+                </div>
+
+                <div id="past_commuting" style="display: none;">
+                    <h4>Past Commuting Journeys</h4>
+                    {% if past_commuting %}
+                        <ul>
+                            {% for booking in past_commuting %}
+                                <li>
+                                    <strong>{{ booking.journey.title }}</strong><br>
+                                    From: {{ booking.journey.start_location }} → {{ booking.journey.end_location }}<br>
+                                    Date/Time: {{ booking.journey.date_time }}<br>
+                                    Cost: £{{ booking.booking_cost }}<br>
+                                    Status: {{ booking.status }}<br>
+                                    {% if booking.status == "completed" %}
+                                        {% if booking.rating %}
+                                            <p>Rating: {{ booking.rating }}/5</p>
+                                        {% else %}
+                                            <form method="GET" action="{{ url_for('journeys.rate_journey', booking_id=booking.id) }}" style="display:inline;">
+                                                <button type="submit">Rate This Journey</button>
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        {% if past_commuting_pagination.total_pages > 1 %}
+                        <div class="pagination">
+                          {% if past_commuting_pagination.has_prev %}
+                            <a href="{{ url_for('dashboard.profile', **{past_commuting_pagination.param_name: past_commuting_pagination.current_page - 1, 'section': 'past', 'type': 'commuting'}) }}">Previous</a>
+                          {% endif %}
+                          Page {{ past_commuting_pagination.current_page }} of {{ past_commuting_pagination.total_pages }}
+                          {% if past_commuting_pagination.has_next %}
+                            <a href="{{ url_for('dashboard.profile', **{past_commuting_pagination.param_name: past_commuting_pagination.current_page + 1, 'section': 'past', 'type': 'commuting'}) }}">Next</a>
+                          {% endif %}
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <p>You have no past commuting booked journeys.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const section = urlParams.get("section");
+            const type = urlParams.get("type");
+
+            if (section) {
+                showBookingSection(section);
+            }
+            if (section && type) {
+                showJourneyType(type, section);
+            }
+        });
+    </script>
+</body>
+</html>

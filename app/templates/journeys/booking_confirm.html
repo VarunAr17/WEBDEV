@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Booking Confirmed</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="journey-submit">
+  <div class="container" id="booking-confirm-page">
+    <h2>Booking Confirmed!</h2>
+
+    <p><strong>Journey ID:</strong> {{ booking.journey.id }} - {{ booking.journey.title }}</p>
+    <p>
+      <strong>Pick-Up:</strong> {{ booking.journey.start_location }}<br>
+      <strong>Drop-Off:</strong> {{ booking.journey.end_location }}<br>
+      <strong>Date/Time:</strong> {{ booking.journey.date_time }}<br>
+      <strong>Cost:</strong> £{{ booking.journey.cost }}
+    </p>
+    <p>
+      <strong>Boot Size:</strong> {{ booking.journey.boot_size }} |
+      <strong>Accessibility:</strong> {{ booking.journey.accessibility }}
+    </p>
+    <p><strong>Seats remaining:</strong> {{ booking.journey.seats_available }}</p>
+
+    {% if booking.journey.is_commute %}
+      <hr>
+      <form method="POST" action="{{ url_for('journeys.save_commute', booking_id=booking.id) }}">
+        <div class="checkbox-group">
+          <input type="checkbox" id="save_commute" name="save_commute" value="true">
+          <label for="save_commute" class="checkbox-label">Save this commuter journey for easy re-booking?</label>
+        </div>
+
+        <label for="commute_days">Which days? (e.g. Mon,Wed,Fri)</label>
+        <input type="text" id="commute_days" name="commute_days" placeholder="Mon,Wed,Fri">
+
+        <button type="submit">Save Commute</button>
+      </form>
+    {% endif %}
+
+    <a class="back-to-dashboard" href="{{ url_for('journeys.view_journeys') }}">Back to Journeys</a>
+    <a class="back-to-dashboard" href="{{ url_for('dashboard.profile') }}">Back to Dashboard</a>
+  </div>
+</body>
+</html>

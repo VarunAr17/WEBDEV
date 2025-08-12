@@ -1,0 +1,318 @@
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #ffcb3c 50%, #ffffff 50%);
+    height: 100vh;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    color: #333;
+    position: relative;
+}
+
+header {
+    position: absolute;
+    top: 40px;
+    left: 30px;
+    font-size: 50px;
+    font-weight: bold;
+    color: #333;
+}
+
+.container {
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+    margin-right: 10%;
+}
+
+h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+input {
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100%;
+    max-width: 300px;
+    font-size: 16px;
+}
+
+button {
+    background-color: #ffcb3c;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    margin: 20px 0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+    width: 100%;
+    max-width: 300px;
+}
+
+button:hover {
+    background-color: #e6b435;
+}
+
+a {
+    color: #ffcb3c;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+footer {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    color: #333;
+}
+
+#profile {
+    position: relative;
+    top: 0;
+    left: 30px;
+    font-size: 50px;
+    font-weight: bold;
+    color: #333;
+}
+
+#email {
+    position: fixed;
+    top: 13%;
+    left: 30px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #333;
+}
+
+#back-to-home{
+    position: fixed;
+    top: 8%;
+    right: 70px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #333;
+}
+
+#logout {
+    position: fixed;
+    top: 5%;
+    right: 70px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #333;
+}
+
+.back-to-dashboard {
+    margin-top: 10px;
+    text-align: center;
+    color: #ffcb3c;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+#add-car-page .container {
+    max-width: 250px;
+    padding: 60px;
+    font-size: 14px;
+}
+
+
+
+.container ul, .container ol {
+    list-style: none;
+    padding-left: 0;
+}
+
+
+.disabled-booking-text {
+    text-align: center;
+    margin-top: 10px;
+    color: #999;
+    font-weight: bold;
+}
+
+
+
+.section-separator {
+    margin-top: 40px;
+    padding-top: 10px;
+    border-top: 1px solid #ccc;
+}
+
+
+#map {
+    height: 300px;
+    width: 100%;
+    margin: 20px 0;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+form label {
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    text-align: left;
+    width: 100%;
+    max-width: 320px;
+    box-sizing: border-box;
+}
+
+form select,
+form input[type="text"],
+form input[type="number"],
+form input[type="datetime-local"] {
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100%;
+    max-width: 320px;
+    font-size: 16px;
+    background-color: #fff;
+    box-sizing: border-box;
+}
+
+form input[type="radio"],
+form input[type="checkbox"] {
+    margin-right: 6px;
+}
+
+.radio-group {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+.back-to-dashboard {
+    display: block;
+    margin-top: 30px;
+}
+
+#journey-submit-page .container {
+    max-width: 500px;
+}
+
+body.journey-submit {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+    align-items: flex-start;
+    padding-top: 40px;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+#journey-confirm-page p {
+    margin: 10px 0;
+    text-align: left;
+    width: 100%;
+    max-width: 300px;
+}
+
+#journey-confirm-page button {
+    margin-top: 20px;
+}
+
+#journey-confirm-page .back-to-dashboard {
+    margin-top: 20px;
+    display: inline-block;
+    font-size: 14px;
+}
+
+#booking-confirm-page .checkbox-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    max-width: 300px;
+    margin: 10px 0;
+  }
+
+#booking-confirm-page input[type="text"] {
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100%;
+    max-width: 300px;
+    font-size: 16px;
+}
+
+#booking-confirm-page p {
+    margin: 8px 0;
+    text-align: left;
+}
+
+
+body.journey-edit {
+    height: auto;
+    min-height: 100vh;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding-top: 40px;
+}
+
+body.profile-page {
+    height: auto;
+    min-height: 100vh;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding-top: 40px;
+    overflow-y: auto;
+}
+
+body.journeys-view {
+  height: auto;
+  min-height: 100vh;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-top: 40px;
+  overflow-y: auto;
+}
+
+body#add-car-page {
+  height: auto;
+  min-height: 100vh;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-top: 40px;
+  overflow-y: auto;
+}

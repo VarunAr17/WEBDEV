@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manage Users</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="profile-page">
+    <header>
+        Car Sharing App
+    </header>
+
+    <div class="container">
+        <form method="GET" action="{{ url_for('management.view_users') }}">
+            <input type="text" name="search" placeholder="Search by username or email" value="{{ search_term }}">
+            <button type="submit">Search</button>
+            {% if search_term %}
+                <a href="{{ url_for('management.view_users') }}">
+                    <button type="button">View All</button>
+                </a>
+            {% endif %}
+        </form>
+
+        <h2>All Users</h2>
+        <ul>
+        {% for user in users %}
+            <li>
+                {{ user.username }} - {{ user.email }}
+                <a href="{{ url_for('management.delete_user', user_id=user.id) }}">Delete</a>
+            </li>
+        {% endfor %}
+        </ul>
+
+        {% if pagination.total_pages > 1 %}
+        <div class="pagination">
+            {% if pagination.has_prev %}
+                <a href="{{ url_for('management.view_users', **{pagination.param_name: pagination.current_page - 1}) }}">Previous</a>
+            {% endif %}
+            Page {{ pagination.current_page }} of {{ pagination.total_pages }}
+            {% if pagination.has_next %}
+                <a href="{{ url_for('management.view_users', **{pagination.param_name: pagination.current_page + 1}) }}">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="back-to-dashboard">
+            <a href="{{ url_for('management.dashboard') }}" class="back-dashboard-link">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

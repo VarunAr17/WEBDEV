@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manage Journeys</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="profile-page">
+    <header>
+        Car Sharing App
+    </header>
+
+    <div class="container">
+        <h2>Your Created Journeys</h2>
+
+        <h3>One-Time Journeys</h3>
+        {% if onetime_journeys %}
+            <ul>
+                {% for journey in onetime_journeys %}
+                    <li>
+                        <strong>{{ journey.title }}</strong><br>
+                        From: {{ journey.start_location }} → {{ journey.end_location }}<br>
+                        Date/Time: {{ journey.date_time }}<br>
+                        Cost: £{{ journey.cost }}<br>
+                        Seats Available: {{ journey.seats_available }}<br>
+
+                        {% if journey.is_editable %}
+                            <a href="{{ url_for('journeys.edit_journey', journey_id=journey.id) }}" id="edit-journey-link">Edit Journey</a>
+                        {% else %}
+                            <p class="disabled-booking-text">Journey has an active booking</p>
+                        {% endif %}
+
+                        <a href="{{ url_for('journeys.chat', journey_id=journey.id) }}" id="open-chat-link">Open Chat</a>
+
+                        {% if journey.is_temporarily_disabled %}
+                            <form action="{{ url_for('journeys.enable_journey', journey_id=journey.id) }}" method="POST" style="display:inline;">
+                                <button type="submit">Re-Enable</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% if one_time_pagination.total_pages > 1 %}
+            <div class="pagination">
+                {% if one_time_pagination.has_prev %}
+                    <a href="{{ url_for('journeys.manage_journeys', **{one_time_pagination.param_name: one_time_pagination.current_page - 1}) }}">Previous</a>
+                {% endif %}
+                Page {{ one_time_pagination.current_page }} of {{ one_time_pagination.total_pages }}
+                {% if one_time_pagination.has_next %}
+                    <a href="{{ url_for('journeys.manage_journeys', **{one_time_pagination.param_name: one_time_pagination.current_page + 1}) }}">Next</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        {% else %}
+            <p>You have not created any one-time journeys.</p>
+        {% endif %}
+
+        <h3 class="section-separator">Commuting Journeys</h3>
+        {% if commuting_journeys %}
+            <ul>
+                {% for journey in commuting_journeys %}
+                    <li>
+                        <strong>{{ journey.title }}</strong><br>
+                        From: {{ journey.start_location }} → {{ journey.end_location }}<br>
+                        Date/Time: {{ journey.date_time }}<br>
+                        Cost: £{{ journey.cost }}<br>
+                        Seats Available: {{ journey.seats_available }}<br>
+
+                        {% if journey.is_editable %}
+                            <a href="{{ url_for('journeys.edit_journey', journey_id=journey.id) }}" id="edit-journey-link">Edit Journey</a>
+                        {% else %}
+                            <p class="disabled-booking-text">Journey has an active booking</p>
+                        {% endif %}
+
+                        <a href="{{ url_for('journeys.chat', journey_id=journey.id) }}" id="open-chat-link">Open Chat</a>
+
+                        {% if journey.is_temporarily_disabled %}
+                            <form action="{{ url_for('journeys.enable_journey', journey_id=journey.id) }}" method="POST" style="display:inline;">
+                                <button type="submit">Re-Enable</button>
+                            </form>
+                        {% endif %}
+
+                        <form action="{{ url_for('journeys.disable_form', journey_id=journey.id) }}" method="GET">
+                            <button type="submit">Temporarily Disable</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% if commuting_pagination.total_pages > 1 %}
+            <div class="pagination">
+                {% if commuting_pagination.has_prev %}
+                    <a href="{{ url_for('journeys.manage_journeys', **{commuting_pagination.param_name: commuting_pagination.current_page - 1}) }}">Previous</a>
+                {% endif %}
+                Page {{ commuting_pagination.current_page }} of {{ commuting_pagination.total_pages }}
+                {% if commuting_pagination.has_next %}
+                    <a href="{{ url_for('journeys.manage_journeys', **{commuting_pagination.param_name: commuting_pagination.current_page + 1}) }}">Next</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        {% else %}
+            <p>You have not created any commuting journeys.</p>
+        {% endif %}
+
+        <div class="back-to-dashboard">
+            <a href="{{ url_for('dashboard.profile') }}" class="back-dashboard-link">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

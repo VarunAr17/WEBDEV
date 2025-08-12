@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manager Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="profile-page">
+    <header>
+        Car Sharing App
+    </header>
+
+    <div class="container">
+        <h2>Manager Dashboard</h2>
+        <p>Here you can manage users and bookings.</p>
+
+        <h3>Weekly Earnings</h3>
+        <p>£{{ "%.2f"|format(weekly_income) }}</p>
+
+        <form method="POST">
+            <label for="booking_fee">Booking Fee (%):</label>
+            <input type="number" name="booking_fee" min="0.1" max="50" step="0.1" value="{{ current_fee * 100 }}" required>
+            <button type="submit">Update</button>
+        </form>
+
+        <div class="section-separator"></div>
+
+        <div class="back-to-dashboard">
+            <a href="{{ url_for('management.view_users') }}" class="back-dashboard-link">View Users</a><br>
+            <a href="{{ url_for('management.view_journeys') }}" class="back-dashboard-link">View Journeys</a><br>
+            <a href="{{ url_for('management.income_stats') }}" class="back-dashboard-link">Weekly Income Graph</a><br>
+            <a href="{{ url_for('main.home') }}" class="back-dashboard-link">Back to Home</a><br>
+            <a href="{{ url_for('auth.logout') }}" class="back-dashboard-link">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

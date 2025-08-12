@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manager Weekly Income Chart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="profile-page">
+    <header>
+        Car Sharing App
+    </header>
+
+    <div class="container">
+        <h2>Manager Income (Last 4 Weeks)</h2>
+        {% if weekly_income %}
+            <ul>
+            {% for label, amount in weekly_income.items() %}
+                <li>{{ label }}: £{{ "%.2f"|format(amount) }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No income recorded yet.</p>
+        {% endif %}
+
+        <h3>Chart</h3>
+        <canvas id="incomeChart"></canvas>
+
+        <script>
+            const chartData = {{ weekly_income|tojson }};
+            const labels = Object.keys(chartData);
+            const dataValues = Object.values(chartData);
+
+            const ctx = document.getElementById("incomeChart").getContext("2d");
+            const incomeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Manager Fee (£)",
+                        data: dataValues,
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.6)',
+                            'rgba(255, 99, 132, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(153, 102, 255, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '4-Week Income (0.5% Booking Fee)',
+                            font: { size: 18 }
+                        },
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) label += ': ';
+                                    if (context.parsed.y !== null) {
+                                        label += '£' + context.parsed.y.toFixed(2);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Weekly Windows',
+                                font: { size: 16 }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Income (£)',
+                                font: { size: 16 }
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '£' + value.toFixed(2);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+
+        <br>
+        <a href="{{ url_for('management.dashboard') }}">Back to Manager Dashboard</a>
+    </div>
+</body>
+</html>

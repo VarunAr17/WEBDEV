@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Disable Commute</title>
+</head>
+<body>
+  <h2>Temporarily Disable Journey: {{ journey.title }}</h2>
+
+  <form method="POST" action="{{ url_for('journeys.disable_journey', journey_id=journey.id) }}">
+    <label>Disable Start (YYYY-MM-DD HH:MM):</label><br>
+    <input type="text" name="start" placeholder="2025-03-25 08:00" required><br><br>
+
+    <label>Disable End (YYYY-MM-DD HH:MM):</label><br>
+    <input type="text" name="end" placeholder="2025-03-28 10:00" required><br><br>
+
+    <label>Reason:</label><br>
+    <textarea name="reason" rows="3" cols="40" placeholder="Illness, holiday, etc."></textarea><br><br>
+
+    {% with warnings = get_flashed_messages() %}
+    {% if warnings %}
+      <ul style="list-style: none; padding-left: 0;">
+      {% for msg in warnings %}
+        <li style="color: red">{{msg}}</li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+    {% endwith %}
+
+    <button type="submit">Confirm Disable</button>
+  </form>
+
+  <p><a href="{{ url_for('journeys.manage_journeys') }}">Back to Manage Journeys</a></p>
+</body>
+</html>

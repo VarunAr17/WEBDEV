@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  
+    <head>
+        <title>Add a Car</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body id="add-car-page">
+        <div class="container"> 
+                <h2>Add a New Car</h2>
+                <form method="POST">
+                    <label>Full Name:</label><br>
+                    <input type="text" name="full_name" ><br><br>
+
+                    <label>Car Type:</label><br>
+                    <input type="text" name="car_type" ><br><br>
+
+                    <label>License Plate (Format: AB12 CDE):</label><br>
+                    <input type="text" name="license_plate" placeholder="e.g. AB12 CDE"><br><br>
+
+                    <label>Car Brand:</label><br>
+                    <input type="text" name="car_brand" ><br><br>
+
+                    <label>Car Model:</label><br>
+                    <input type="text" name="car_model" ><br><br>
+
+                    {% with warnings = get_flashed_messages() %}
+                    {% if warnings %}
+                        <ul style="list-style: none; padding-left: 0;">
+                            {% for msg in warnings %}
+                                <li style="color: red">{{msg}}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% endwith %}
+                    <button type="submit">Add Car</button>
+                </form>
+
+                <a href="{{ url_for('dashboard.profile') }}">Back to Dashboard</a>
+        </div>
+    </body>
+</html>

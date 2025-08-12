@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Journey Chat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.js"></script>
+</head>
+<body>
+    <header>
+        Car Sharing App
+    </header>
+
+    <div class="container">
+        <h2>Chat for Journey: {{ journey.title }}</h2>
+
+        <ul id="messages">
+            {% for message in messages %}
+                {% if message.sender.username and message.content %}
+                    <li><strong>{{ message.sender.username }} {{message.sender_role}}:</strong> {{ message.content }}</li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+
+        <form id="messageForm">
+            <input type="text" id="messageInput" placeholder="Type a message..." required>
+            <button type="submit">Send</button>
+        </form>
+
+        <div class="back-to-dashboard">
+            <a href="{{ url_for('dashboard.profile') }}" class="back-dashboard-link">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        var socket = io();
+
+        socket.emit("join_room", { journey_id: {{ journey.id }} });
+
+        socket.on("message", function(data) {
+            var messageList = document.getElementById("messages");
+
+            if (!data.username || !data.content) {
+                return;
+            }
+
+            var newMessage = document.createElement("li");
+            newMessage.innerHTML = "<strong>" + data.username + " " + data.role + ":</strong> " + data.content;
+            messageList.appendChild(newMessage);
+        });
+
+        document.getElementById("messageForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+            var messageInput = document.getElementById("messageInput");
+            socket.emit("send_message", {
+                journey_id: {{ journey.id }},
+                message: messageInput.value
+            });
+            messageInput.value = "";
+        });
+    </script>
+</body>
+</html>
